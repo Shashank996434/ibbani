@@ -1,0 +1,12 @@
+{
+  "name": "ibbani-travels-web",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Ibbani Travels car rental website with Razorpay checkout",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

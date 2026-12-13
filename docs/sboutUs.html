@@ -1,557 +1,137 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Our Team | Bookmycar</title>
-
-    <style>
-        :root {
-          /* Color Variables */
-          --primary: #0e5c7d;
-          --primary-dark: #003d5c;
-          --primary-light: #2d87b6;
-          --secondary: #f39c12;
-          --light-bg: #f0f4f7;
-          --text: #333;
-          --text-light: #666;
-          --white: #fff;
-          --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-          --transition: all 0.3s ease;
-
-          /* Spacing Variables */
-          --spacing-xs: clamp(0.25rem, 1vw, 0.5rem);
-          --spacing-sm: clamp(0.5rem, 1.5vw, 1rem);
-          --spacing-md: clamp(1rem, 2.5vw, 1.5rem);
-          --spacing-lg: clamp(1.5rem, 4vw, 2.5rem);
-          --spacing-xl: clamp(2rem, 6vw, 4rem);
-          --spacing-xxl: clamp(4rem, 8vw, 8rem);
-        }
-
-        * {
-          margin: 0;
-          padding: 0;
-          box-sizing: border-box;
-        }
-
-        body {
-          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-          background: linear-gradient(135deg, #f0f4f7 0%, #e6f0f5 100%);
-          color: var(--text);
-          line-height: 1.6;
-          overflow-x: hidden;
-          min-height: 100vh;
-          display: flex;
-          flex-direction: column;
-        }
-
-        /* Header Styles */
-        header {
-          background: var(--primary);
-          color: var(--white);
-          padding: var(--spacing-sm) var(--spacing-lg);
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          flex-wrap: wrap;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-          position: sticky;
-          top: 0;
-          z-index: 1000;
-        }
-
-        .logo {
-          display: flex;
-          align-items: center;
-          gap: var(--spacing-sm);
-        }
-
-        .logo i {
-          font-size: var(--spacing-lg);
-          color: var(--secondary);
-        }
-
-        .logo h1 {
-          font-size: clamp(1.5rem, 3.5vw, 2rem);
-          font-weight: 800;
-          letter-spacing: 0.5px;
-        }
-
-        /* Hamburger menu styles from Part 1 */
-        .hamburger {
-          display: none;
-          background: transparent;
-          border: none;
-          color: white;
-          font-size: 1.5rem;
-          cursor: pointer;
-          z-index: 1001;
-          width: 40px;
-          height: 40px;
-          justify-content: center;
-          align-items: center;
-          position: relative;
-        }
-
-        .main-nav {
-          display: flex;
-          gap: var(--spacing-xs);
-        }
-
-        .main-nav a {
-          color: white;
-          text-decoration: none;
-          padding: var(--spacing-xs) var(--spacing-sm);
-          background-color: transparent;
-          border-radius: 6px;
-          transition: all 0.3s;
-          font-weight: 500;
-          display: flex;
-          align-items: center;
-          gap: var(--spacing-xs);
-          font-size: clamp(0.875rem, 1.5vw, 1rem);
-        }
-
-        .main-nav a:hover {
-          background-color: rgba(255, 255, 255, 0.1);
-          transform: translateY(-2px);
-        }
-
-        .main-nav a i {
-          font-size: clamp(0.875rem, 1.5vw, 1rem);
-        }
-
-        .main-nav a.active {
-          color: var(--secondary);
-          background-color: rgba(243, 156, 18, 0.1);
-        }
-
-        .auth-buttons {
-          display: flex;
-          gap: var(--spacing-sm);
-        }
-
-        .btn {
-          padding: var(--spacing-xs) var(--spacing-md);
-          border-radius: 50px;
-          font-weight: 600;
-          font-size: clamp(0.9rem, 2vw, 1rem);
-          cursor: pointer;
-          transition: var(--transition);
-          border: none;
-          text-decoration: none;
-          display: inline-block;
-          text-align: center;
-          white-space: nowrap;
-        }
-
-        .btn-login {
-          background: transparent;
-          border: 2px solid var(--white);
-          color: var(--white);
-        }
-
-        .btn-login:hover {
-          background: rgba(255, 255, 255, 0.1);
-        }
-
-        .btn-signup {
-          background: var(--secondary);
-          color: var(--white);
-        }
-
-        .btn-signup:hover {
-          background: #e67e22;
-          transform: translateY(-2px);
-        }
-
-        /* Hero Section */
-        .hero-section {
-          background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-          color: var(--white);
-          padding: var(--spacing-xl) var(--spacing-lg);
-          text-align: center;
-          position: relative;
-          overflow: hidden;
-        }
-
-        .hero-content {
-          position: relative;
-          z-index: 2;
-          max-width: 800px;
-          margin: 0 auto;
-        }
-
-        .hero-content h1 {
-          font-size: clamp(2rem, 5vw, 3rem);
-          margin-bottom: var(--spacing-sm);
-          line-height: 1.2;
-        }
-
-        .hero-content p {
-          font-size: clamp(1rem, 2.5vw, 1.25rem);
-          max-width: 600px;
-          margin: 0 auto var(--spacing-lg);
-          opacity: 0.9;
-        }
-
-        .hero-pattern {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          opacity: 0.1;
-          background-image:
-            radial-gradient(circle at 10% 20%, var(--secondary) 0%, transparent 20%),
-            radial-gradient(circle at 90% 80%, var(--secondary) 0%, transparent 20%);
-        }
-
-        /* Team Section - MODIFIED FOR SINGLE ROW */
-        .team-section {
-          padding: var(--spacing-xl) var(--spacing-lg);
-          text-align: center;
-          max-width: 1400px;
-          margin: 0 auto;
-        }
-
-        .section-title {
-          position: relative;
-          display: inline-block;
-          margin-bottom: var(--spacing-xl);
-        }
-
-        .section-title h2 {
-          font-size: clamp(2rem, 5vw, 2.8rem);
-          font-weight: 800;
-          color: var(--primary-dark);
-          margin-bottom: var(--spacing-sm);
-          position: relative;
-          z-index: 2;
-        }
-
-        .section-title::after {
-          content: '';
-          position: absolute;
-          bottom: 0;
-          left: 50%;
-          transform: translateX(-50%);
-          width: 80px;
-          height: 5px;
-          background: var(--secondary);
-          border-radius: 5px;
-        }
-
-        .section-subtitle {
-          font-size: clamp(1rem, 2.5vw, 1.2rem);
-          color: var(--text-light);
-          max-width: 700px;
-          margin: 0 auto var(--spacing-xl);
-          line-height: 1.8;
-        }
-
-        /* MODIFIED team container for single row display */
-        .team-container {
-          display: grid;
-          grid-template-columns: repeat(5, 1fr);
-          gap: var(--spacing-lg);
-          max-width: 1400px;
-          margin: 0 auto;
-          padding-bottom: 0;
-          justify-content: center;
-        }
-
-        .member {
-          background: var(--white);
-          border-radius: 16px;
-          overflow: hidden;
-          box-shadow: var(--card-shadow);
-          transition: var(--transition);
-          position: relative;
-          opacity: 0;
-          transform: translateY(30px);
-          animation: fadeInUp 0.6s ease-out forwards;
-          width: 100%;
-        }
-
-        @keyframes fadeInUp {
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        .member:hover {
-          transform: translateY(-10px);
-          box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
-          z-index: 2;
-        }
-
-        .member-img {
-          position: relative;
-          height: clamp(220px, 25vw, 280px);
-          overflow: hidden;
-          background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary-dark) 100%);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: var(--white);
-          font-size: clamp(3rem, 8vw, 4rem);
-        }
-
-        .member-img img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          transition: var(--transition);
-        }
-
-        .social-links {
-          position: absolute;
-          bottom: 20px;
-          left: 0;
-          right: 0;
-          display: flex;
-          justify-content: center;
-          gap: 15px;
-          opacity: 0;
-          transform: translateY(20px);
-          transition: var(--transition);
-        }
-
-        .member:hover .social-links {
-          opacity: 1;
-          transform: translateY(0);
-        }
-
-        .social-links a {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: clamp(35px, 4vw, 40px);
-          height: clamp(35px, 4vw, 40px);
-          background: var(--dark);
-          border-radius: 50%;
-          color: var(--secondary);
-          transition: var(--transition);
-        }
-
-        .social-links a:hover {
-          background: var(--white);
-          color: var(--secondary);
-          transform: translateY(-5px);
-        }
-
-        .member-info {
-          padding: var(--spacing-md);
-          text-align: center;
-        }
-
-        .member-name {
-          font-size: clamp(1.2rem, 2.5vw, 1.5rem);
-          font-weight: 700;
-          color: var(--primary-dark);
-          margin-bottom: var(--spacing-xs);
-        }
-
-        .member-role {
-          color: var(--secondary);
-          font-weight: 600;
-          margin-bottom: var(--spacing-sm);
-          font-size: clamp(1rem, 2vw, 1.1rem);
-        }
-
-        .member-desc {
-          color: var(--text-light);
-          font-size: clamp(0.9rem, 1.8vw, 0.95rem);
-          line-height: 1.7;
-        }
-
-
-
-
-        /* Responsive Design */
-        @media (max-width: 1200px) {
-          .team-container {
-            grid-template-columns: repeat(3, 1fr);
-          }
-        }
-
-        @media (max-width: 992px) {
-          .hamburger {
-            display: flex;
-          }
-
-          .main-nav {
-            position: fixed;
-            top: 70px; /* Below header */
-            right: -100%;
-            height: calc(100vh - 70px);
-            width: 70%;
-            max-width: 300px;
-            background: var(--primary-dark);
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            gap: var(--spacing-lg);
-            transition: right 0.4s ease-in-out;
-            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.3);
-            z-index: 1000;
-            padding: var(--spacing-lg);
-            overflow-y: auto;
-          }
-
-          .main-nav.active {
-            right: 0;
-          }
-
-          .main-nav a {
-            width: 100%;
-            text-align: center;
-            padding: var(--spacing-sm);
-          }
-
-          .team-container {
-            grid-template-columns: repeat(2, 1fr);
-          }
-        }
-
-        @media (max-width: 768px) {
-          .hero-section {
-            padding: var(--spacing-lg) var(--spacing-md);
-          }
-
-          .team-section {
-            padding: var(--spacing-lg) var(--spacing-md);
-          }
-
-          .stats-container {
-            grid-template-columns: 1fr 1fr;
-          }
-
-          .team-container {
-            grid-template-columns: 1fr;
-            max-width: 500px;
-          }
-        }
-
-        @media (max-width: 480px) {
-          .stats-container {
-            grid-template-columns: 1fr;
-          }
-
-          .hero-content h1 {
-            font-size: 1.8rem;
-          }
-
-          .section-title h2 {
-            font-size: 1.8rem;
-          }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us | Ibbani Travels</title>
+  <meta name="description" content="Ibbani Travels is a local car rental and travel company from Sagar, Shivamogga.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<!-- Updated Header with Hamburger Menu -->
-<header>
-    <div class="logo">
-        <h1>IBBANI TRAVLES</h1>
-    </div>
 
-    <button class="hamburger" id="hamburger">
-        <svg width="25px" height="30px" viewBox="0 0 48 48"><rect width="48" height="48" fill="white" fill-opacity="0.01"/><path d="M7.94977 11.9498H39.9498" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.94977 23.9498H39.9498" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.94977 35.9498H39.9498" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-
-    <nav class="main-nav" id="main-nav">
-        <a href="index.html"><svg fill="#ffffff" width="25px" height="25px" viewBox="-2 -2 24 24"><path d='M18 18V7.132l-8-4.8-8 4.8V18h4v-2.75a4 4 0 1 1 8 0V18h4zm-6 2v-4.75a2 2 0 1 0-4 0V20H2a2 2 0 0 1-2-2V7.132a2 2 0 0 1 .971-1.715l8-4.8a2 2 0 0 1 2.058 0l8 4.8A2 2 0 0 1 20 7.132V18a2 2 0 0 1-2 2h-6z'/></svg>
-            Home</a>
-        <a href="CarList.html"><svg fill="#ffffff" width="18px" height="18px" viewBox="0 0 450 450"> <path style="stroke:#ffffff;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;" d="M449.977,171.981c-0.359-6.783-5.064-11.273-10.509-10.028l-39.785,9.096c-4.115,0.941-7.471,4.892-8.709,9.694c-17.478-25.176-48.266-65.94-70.161-75.101c-3.031-1.246-21.897-7.461-95.814-7.461s-92.782,6.215-95.878,7.488c-21.849,9.141-52.623,49.898-70.097,75.073c-1.239-4.802-4.594-8.752-8.709-9.693l-39.785-9.096c-5.444-1.245-10.149,3.245-10.509,10.028c-0.362,6.784,3.76,13.292,9.202,14.537l35.292,8.069c-12.303,9.173-20.271,23.837-20.271,40.363l5.031,86.86c0,16.574,13.436,30.009,30.01,30.009h18.047c16.574,0,30.009-13.435,30.009-30.009l-0.589-6.358h236.492l-0.589,6.358c0,16.574,13.435,30.009,30.009,30.009h18.047c16.574,0,30.01-13.435,30.01-30.009l5.031-86.86c0-16.526-7.968-31.189-20.271-40.363l35.292-8.069C446.217,185.273,450.339,178.765,449.977,171.981z M137.419,126.198c1.735-0.564,19.909-5.877,87.581-5.877c67.535,0,85.772,5.292,87.57,5.874c13.097,5.69,35.568,32.828,54.033,58.438H83.394C101.881,158.991,124.376,131.822,137.419,126.198z M267.265,300.764h-84.531c-3.892,0-7.045-3.154-7.045-7.044c0-3.891,3.153-7.044,7.0457.044h84.531c3.892,0,7.045,3.154,7.045,7.044C274.31,297.61,271.157,300.764,267.265,300.764zM336.099,263.194c0,0-14.089-8.116-31.196-10.096H136.442c-17.107,1.98-31.196,10.096-31.196,10.096c-39.247,10.064-49.914-22.139-49.914-22.139h330.682C386.013,241.055,375.346,273.257,336.099,263.194z"/></svg>
-            Explore</a>
-        <a href="Form.html"><svg width="18px" height="18px" viewBox="0 0 15 15"> <path d="M0.5 7.5L0.146447 7.14645C-0.0488155 7.34171 -0.0488155 7.65829 0.146447 7.85355L0.5 7.5ZM7.5 14.5L7.14645 14.8536C7.34171 15.0488 7.65829 15.0488 7.85355 14.8536L7.5 14.5ZM14.5 7.5L14.8536 7.85355C14.9473 7.75979 15 7.63261 15 7.5H14.5ZM7.5 0.5V0C7.36739 0 7.24021 0.0526784 7.14645 0.146447L7.5 0.5ZM0.146447 7.85355L7.14645 14.8536L7.85355 14.1464L0.853553 7.14645L0.146447 7.85355ZM7.85355 14.8536L14.8536 7.85355L14.1464 7.14645L7.14645 14.1464L7.85355 14.8536ZM15 7.5V1.5H14V7.5H15ZM13.5 0H7.5V1H13.5V0ZM7.14645 0.146447L0.146447 7.14645L0.853553 7.85355L7.85355 0.853553L7.14645 0.146447ZM15 1.5C15 0.671573 14.3284 0 13.5 0V1C13.7761 1 14 1.22386 14 1.5H15ZM10.5 5C10.2239 5 10 4.77614 10 4.5H9C9 5.32843 9.67157 6 10.5 6V5ZM11 4.5C11 4.77614 10.7761 5 10.5 5V6C11.3284 6 12 5.32843 12 4.5H11ZM10.5 4C10.7761 4 11 4.22386 11 4.5H12C12 3.67157 11.3284 3 10.5 3V4ZM10.5 3C9.67157 3 9 3.67157 9 4.5H10C10 4.22386 10.2239 4 10.5 4V3Z" fill="#ffffff"/></svg>
-            Rentals</a>
-        <a href="ContactUs.html"><svg width="18px" height="18px" viewBox="0 0 16 16"> <path d="m 8 0 c -4.410156 0 -8 3.589844 -8 8 s 3.589844 8 8 8 s 8 -3.589844 8 -8 s -3.589844 -8 -8 -8 z m 0 2 c 3.332031 0 6 2.667969 6 6 s -2.667969 6 -6 6 s -6 -2.667969 -6 -6 s 2.667969 -6 6 -6 z m 0 1.875 c -0.621094 0 -1.125 1.125 -1.125 1.125 s 0.503906 1.125 1.125 1.125 s 1.125 -0.503906 1.125 -1.125 s -0.503906 -1.125 -1.125 -1.125 z m -1.523438 3.125 c -0.265624 0.011719 -0.476562 0.230469 -0.476562 0.5 c 0 0.277344 0.222656 0.5 0.5 0.5 h 0.5 v 3 h -0.5 c -0.277344 0 -0.5 0.222656 -0.5 0.5 s 0.222656 0.5 0.5 0.5 h 3 c 0.277344 0 0.5 -0.222656 0.5 -0.5 s -0.222656 -0.5 -0.5 -0.5 h -0.5 v -4 h -2.5 c -0.007812 0 -0.015625 0 -0.023438 0 z m 0 0" fill="#ffffff"/> </svg>
-            Contact Us</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Ibbani Travels home">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5C8.5 7 6 10.4 6 14a6 6 0 0 0 12 0c0-3.6-2.5-7-6-11.5z" fill="#e9a23b"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <span class="brand-name">Ibbani<small>Travels · Shivamogga</small></span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="carList.html">Our Fleet</a>
+      <a href="sboutUs.html" aria-current="page">About</a>
+      <a href="contactus.html">Contact</a>
     </nav>
+    <div class="header-cta">
+      <a class="header-phone" href="tel:+919611415368"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>+91 96114 15368</a>
+      <a class="btn btn--amber" href="form.html">Book a car</a>
+      <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"></button>
+    </div>
+  </div>
 </header>
 
-<section class="hero-section">
-    <div class="hero-pattern"></div>
-    <div class="hero-content">
-        <h1>Meet Our Exceptional Team</h1>
-        <p>Driving innovation in the car rental industry with passion and expertise</p>
+<main>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">About us</span>
+      <h1>Born in the Malnad, built on trust</h1>
+      <p>We're a passionate local team making car rental simple, honest and enjoyable for everyone who travels through Shivamogga.</p>
     </div>
-</section>
+  </section>
 
-<section class="team-section">
-    <div class="section-title">
-        <h2>Leadership Team</h2>
+  <section class="section">
+    <div class="wrap split">
+      <div class="reveal">
+        <span class="eyebrow">Our story</span>
+        <h2 style="margin-top:12px">Why we're called Ibbani</h2>
+        <p><strong>Ibbani</strong> (ಇಬ್ಬನಿ) is the Kannada word for the morning dew that settles over the Western Ghats — fresh, quiet and full of promise. That's how we want every trip with us to begin.</p>
+        <p>We started Ibbani Travels in Sagar to give travellers, families and businesses a rental service they can rely on: clean cars, fair prices and people who answer the phone. Whether it's an early run to the airport, a wedding convoy or a monsoon drive to Jog Falls, we treat every booking as if it were our own family's trip.</p>
+        <div style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn--forest" href="carList.html">Explore our fleet</a>
+          <a class="btn btn--ghost" style="color:var(--forest)" href="contactus.html">Get in touch</a>
+        </div>
+      </div>
+      <figure class="art-card reveal" aria-hidden="true">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">
+          <circle cx="290" cy="70" r="40" fill="#f0a94a" opacity=".6"/>
+          <path d="M0 170 70 110l50 35 70-70 80 75 50-30 80 50v130H0Z" fill="#a9c7b3"/>
+          <path d="M0 210l90-45 60 25 80-50 70 45 100-30v145H0Z" fill="#5d9478"/>
+          <path d="M0 260c80-25 160-10 230-25s120 10 170-5v70H0Z" fill="#2e6a52"/>
+          <path d="M0 300c60-30 140-40 200-40s140 10 200 40Z" fill="#12352a"/>
+          <path d="M120 300c30-20 60-30 80-30s50 10 80 30" stroke="#e9a23b" stroke-width="3" stroke-dasharray="10 10" fill="none"/>
+        </svg>
+        <figcaption>Sagar · Shivamogga · Karnataka</figcaption>
+      </figure>
     </div>
+  </section>
 
-    <p class="section-subtitle">
-        We're a passionate team dedicated to revolutionizing your car rental experience.
-        With expertise in technology, customer service, and mobility solutions, we're here
-        to make your journey seamless and enjoyable.
-    </p>
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">What we stand for</span>
+        <h2>Three promises to every guest</h2>
+      </div>
+      <div class="grid-3">
+        <div class="value reveal"><h3>Care in every detail</h3><p>Cars are cleaned, serviced and checked before every single trip — not just when something breaks.</p></div>
+        <div class="value reveal"><h3>Prices you can trust</h3><p>The total you see when you book is what you pay. No add-ons sprung on you at the counter.</p></div>
+        <div class="value reveal"><h3>Always reachable</h3><p>Stuck on a ghat road at midnight? Call us. A real person from our team will help, 24/7.</p></div>
+      </div>
+    </div>
+  </section>
 
+  <section class="section">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <div>
+          <h2>Let's plan your next journey</h2>
+          <p>Self-drive or with a driver, for a day or a month — we'll find the right car.</p>
+        </div>
+        <a class="btn btn--amber btn--lg" href="form.html">Book a car</a>
+      </div>
+    </div>
+  </section>
+</main>
 
-</section>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5C8.5 7 6 10.4 6 14a6 6 0 0 0 12 0c0-3.6-2.5-7-6-11.5z" fill="#e9a23b"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          <span class="brand-name">Ibbani<small>Travels · Shivamogga</small></span>
+        </a>
+        <p>Friendly, reliable car rentals across Shivamogga, Sagar and the Malnad region.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul><li><a href="index.html">Home</a></li><li><a href="carList.html">Our fleet</a></li><li><a href="form.html">Book a car</a></li><li><a href="sboutUs.html">About us</a></li></ul>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <ul><li><a href="contactus.html">Contact</a></li><li><a href="https://wa.me/919611415368" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="tel:+919611415368">Call us</a></li></ul>
+      </div>
+      <div>
+        <h4>Visit us</h4>
+        <ul>
+          <li>SN Nagar, 4th Cross, Sagar,<br>Shivamogga 577401</li>
+          <li><a href="tel:+919611415368">+91 96114 15368</a></li>
+          <li><a href="mailto:ibbanitravels@gmail.com">ibbanitravels@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year></span> Ibbani Travels. All rights reserved.</span>
+      <span>Payments secured by Razorpay</span>
+    </div>
+  </div>
+</footer>
 
-<script>
-    // Hamburger menu functionality from Part 1
-    const hamburger = document.getElementById('hamburger');
-    const mainNav = document.getElementById('main-nav');
+<a class="wa-float" href="https://wa.me/919611415368?text=Hi%20Ibbani%20Travels%2C%20I%27d%20like%20to%20book%20a%20car." target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>
+</a>
 
-    hamburger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      mainNav.classList.toggle('active');
-      hamburger.innerHTML = mainNav.classList.contains('active')
-        ? '<i class="fas fa-times"></i>'
-        : '<i class="fas fa-bars"></i>';
-    });
-
-    // Close menu when clicking outside
-    document.addEventListener('click', (e) => {
-      if (!mainNav.contains(e.target) && !hamburger.contains(e.target) && mainNav.classList.contains('active')) {
-        mainNav.classList.remove('active');
-        hamburger.innerHTML = '<i class="fas fa-bars"></i>';
-      }
-    });
-
-    // Close menu when clicking a link
-    const navLinks = document.querySelectorAll('.main-nav a');
-    navLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        mainNav.classList.remove('active');
-        hamburger.innerHTML = '<i class="fas fa-bars"></i>';
-      });
-    });
-
-    // Close menu when resizing above mobile breakpoint
-    window.addEventListener('resize', () => {
-      if (window.innerWidth > 992 && mainNav.classList.contains('active')) {
-        mainNav.classList.remove('active');
-        hamburger.innerHTML = '<i class="fas fa-bars"></i>';
-      }
-    });
-
-    // Animate team members on scroll
-    const teamMembers = document.querySelectorAll('.member');
-
-    const animateOnScroll = () => {
-      teamMembers.forEach(member => {
-        const memberTop = member.getBoundingClientRect().top;
-        const windowHeight = window.innerHeight;
-
-        if (memberTop < windowHeight - 100) {
-          member.style.animationPlayState = 'running';
-        }
-      });
-    };
-
-    // Initial check
-    animateOnScroll();
-
-    // Check on scroll
-    window.addEventListener('scroll', animateOnScroll);
-</script>
+<script src="js/main.js"></script>
 </body>
-</html>>
+</html>

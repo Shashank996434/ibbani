@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Web secrets and tooling
+.env
+node_modules/
+.netlify/

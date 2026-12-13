@@ -1,0 +1,25 @@
+{
+  "currency": "INR",
+  "driverPerDay": 800,
+  "maxDays": 30,
+  "locations": [
+    { "id": "shivamogga", "name": "Shivamogga – SN Nagar office" },
+    { "id": "sagar", "name": "Sagar town" },
+    { "id": "shivamogga-airport", "name": "Shivamogga Airport" },
+    { "id": "bengaluru-kia", "name": "Bengaluru Airport (KIA)" }
+  ],
+  "cars": [
+    { "id": "maruti-swift", "name": "Maruti Swift", "category": "Hatchback", "seats": 5, "transmission": "Manual", "fuel": "Petrol", "pricePerDay": 1800, "image": "assets/MarutiSwift.jpg", "tagline": "Nimble city runabout, easy on fuel" },
+    { "id": "maruti-dzire", "name": "Maruti Dzire", "category": "Sedan", "seats": 5, "transmission": "Manual", "fuel": "Petrol / CNG", "pricePerDay": 2000, "image": "assets/MarutiDzire.jpg", "tagline": "Roomy boot for family trips" },
+    { "id": "honda-city", "name": "Honda City", "category": "Sedan", "seats": 5, "transmission": "Automatic", "fuel": "Petrol", "pricePerDay": 2800, "image": "assets/HondaCity.jpg", "tagline": "Smooth highway cruiser" },
+    { "id": "maruti-ertiga", "name": "Maruti Ertiga", "category": "MPV", "seats": 7, "transmission": "Manual", "fuel": "Petrol / CNG", "pricePerDay": 2600, "image": "assets/MarutiErtiga.jpg", "tagline": "Seven seats without the bulk" },
+    { "id": "hyundai-creta", "name": "Hyundai Creta", "category": "SUV", "seats": 5, "transmission": "Automatic", "fuel": "Diesel", "pricePerDay": 3200, "image": "assets/HyundaiCreta.jpg", "tagline": "Comfortable on ghat roads" },
+    { "id": "tata-nexon-ev", "name": "Tata Nexon EV", "category": "Electric", "seats": 5, "transmission": "Automatic", "fuel": "Electric", "pricePerDay": 2900, "image": "assets/TataNexonEV.jpg", "tagline": "Silent, zero-emission drives" },
+    { "id": "toyota-innova-crysta", "name": "Toyota Innova Crysta", "category": "MPV", "seats": 7, "transmission": "Manual", "fuel": "Diesel", "pricePerDay": 4200, "image": "assets/ToyotaInnovaCrysta.jpg", "tagline": "The go-to for group tours" },
+    { "id": "mahindra-xuv700", "name": "Mahindra XUV700", "category": "SUV", "seats": 7, "transmission": "Automatic", "fuel": "Diesel", "pricePerDay": 4500, "image": "assets/MahindraXUV700.jpg", "tagline": "Big, safe and loaded with tech" },
+    { "id": "toyota-fortuner", "name": "Toyota Fortuner", "category": "SUV", "seats": 7, "transmission": "Automatic", "fuel": "Diesel", "pricePerDay": 6500, "image": "assets/ToyotaFortuner.jpg", "tagline": "Go anywhere, in style" },
+    { "id": "byd-seal", "name": "BYD Seal", "category": "Electric", "seats": 5, "transmission": "Automatic", "fuel": "Electric", "pricePerDay": 7500, "image": "assets/BYD Seal.jpeg", "tagline": "Premium electric performance" },
+    { "id": "bmw-3-series", "name": "BMW 3 Series", "category": "Luxury", "seats": 5, "transmission": "Automatic", "fuel": "Petrol", "pricePerDay": 9500, "image": "assets/BMWm3.jpeg", "tagline": "Sporty luxury for special days" },
+    { "id": "mercedes-e-class", "name": "Mercedes-Benz E-Class", "category": "Luxury", "seats": 5, "transmission": "Automatic", "fuel": "Petrol", "pricePerDay": 12000, "image": "assets/Merc E300.jpg", "tagline": "Executive comfort for weddings and VIPs" }
+  ]
+}
