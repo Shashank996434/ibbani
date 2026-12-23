@@ -1,1 +1,3 @@
 /build
+# Firebase config for the Android app (download from the Firebase console)
+google-services.json

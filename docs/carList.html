@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Our Fleet | Ibbani Travels</title>
-  <meta name="description" content="Browse Ibbani Travels' fleet — hatchbacks, sedans, SUVs, 7-seaters, electric and luxury cars for rent in Shivamogga.">
+  <meta name="description" content="Ibbani Travels' fleet in Sagar and Shivamogga: Toyota Innova and Tempo Traveller, AC or Non-AC, billed per km.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -36,8 +36,8 @@
   <section class="page-hero">
     <div class="wrap">
       <span class="eyebrow">Our fleet</span>
-      <h1>Find the right car for the trip</h1>
-      <p>Every car is serviced, cleaned and checked before it leaves. Prices are per day, all-inclusive.</p>
+      <h1>Our vehicles</h1>
+      <p>Every vehicle is serviced, cleaned and checked before it leaves. Choose AC or Non-AC and pay per km, after the trip.</p>
     </div>
   </section>
 
@@ -46,8 +46,8 @@
       <div class="filters">
         <div class="chips" id="category-chips" role="group" aria-label="Filter by type"></div>
         <select id="sort" aria-label="Sort cars">
-          <option value="price-asc">Price: low to high</option>
-          <option value="price-desc">Price: high to low</option>
+          <option value="price-asc">Rate per km: low to high</option>
+          <option value="price-desc">Rate per km: high to low</option>
           <option value="seats">Most seats first</option>
         </select>
       </div>
@@ -60,8 +60,8 @@
     <div class="wrap">
       <div class="cta-band reveal">
         <div>
-          <h2>Need a driver, or a car for a big group?</h2>
-          <p>Add a driver for ₹800/day at checkout, or call us for tempo travellers and multi-car bookings.</p>
+          <h2>Need a driver, or more than one vehicle?</h2>
+          <p>Add a driver for ₹800/day when you book, or call us for multi-vehicle and long tour bookings.</p>
         </div>
         <a class="btn btn--amber btn--lg" href="contactus.html">Talk to us</a>
       </div>
@@ -98,7 +98,7 @@
     </div>
     <div class="footer-bottom">
       <span>© <span data-year></span> Ibbani Travels. All rights reserved.</span>
-      <span>Payments secured by Razorpay</span>
+      <span>AC &amp; Non-AC · Billed per km after your trip</span>
     </div>
   </div>
 </footer>
@@ -107,10 +107,11 @@
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>
 </a>
 
+<script src="js/firebase-config.js"></script>
 <script src="js/main.js"></script>
 <script>
   (function () {
-    const { loadFleet, carCard, observeReveals, escapeHtml } = window.Ibbani;
+    const { loadFleet, carCard, fromRate, observeReveals, escapeHtml } = window.Ibbani;
     const grid = document.getElementById('car-grid');
     const chips = document.getElementById('category-chips');
     const sort = document.getElementById('sort');
@@ -120,11 +121,11 @@
 
     function render() {
       let list = category === 'All' ? cars.slice() : cars.filter((c) => c.category === category);
-      if (sort.value === 'price-asc') list.sort((a, b) => a.pricePerDay - b.pricePerDay);
-      if (sort.value === 'price-desc') list.sort((a, b) => b.pricePerDay - a.pricePerDay);
-      if (sort.value === 'seats') list.sort((a, b) => b.seats - a.seats || a.pricePerDay - b.pricePerDay);
-      count.textContent = `${list.length} ${list.length === 1 ? 'car' : 'cars'} available`;
-      grid.innerHTML = list.length ? list.map(carCard).join('') : '<p class="empty-state">No cars in this category right now.</p>';
+      if (sort.value === 'price-asc') list.sort((a, b) => fromRate(a) - fromRate(b));
+      if (sort.value === 'price-desc') list.sort((a, b) => fromRate(b) - fromRate(a));
+      if (sort.value === 'seats') list.sort((a, b) => (parseInt(b.seats, 10) || 0) - (parseInt(a.seats, 10) || 0) || fromRate(a) - fromRate(b));
+      count.textContent = `${list.length} ${list.length === 1 ? 'vehicle' : 'vehicles'} available`;
+      grid.innerHTML = list.length ? list.map(carCard).join('') : '<p class="empty-state">No vehicles in this category right now.</p>';
       chips.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === category)));
       observeReveals(grid);
     }
@@ -143,7 +144,7 @@
       sort.addEventListener('change', render);
       render();
     }).catch(() => {
-      grid.innerHTML = '<p class="empty-state">Could not load the fleet. Please refresh the page.</p>';
+      grid.innerHTML = '<p class="empty-state">Could not load our vehicles. Please refresh the page.</p>';
     });
   })();
 </script>

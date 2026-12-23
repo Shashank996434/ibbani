@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Book a Car | Ibbani Travels</title>
-  <meta name="description" content="Book your rental car with Ibbani Travels and pay securely online with UPI, cards or netbanking.">
+  <title>Book a Vehicle | Ibbani Travels</title>
+  <meta name="description" content="Book the Ibbani Travels Toyota Innova or Tempo Traveller, AC or Non-AC, billed per km after your trip.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -36,8 +37,8 @@
   <section class="page-hero">
     <div class="wrap">
       <span class="eyebrow">Book online</span>
-      <h1>Reserve your car</h1>
-      <p>Choose your dates, see the full price, and pay securely. We will call to confirm within the hour.</p>
+      <h1>Reserve your vehicle</h1>
+      <p>Pick your vehicle, AC or Non-AC, and where we should pick you up. You pay per km after the trip. We will call to confirm within the hour.</p>
     </div>
   </section>
 
@@ -49,13 +50,44 @@
             <div class="form-step"><b>1</b>Trip details</div>
             <div class="form-grid">
               <div class="field full">
-                <label for="car">Car <span class="req">*</span></label>
-                <select id="car" name="car" required><option value="">Select a car</option></select>
+                <label for="car">Vehicle <span class="req">*</span></label>
+                <select id="car" name="car" required><option value="">Select a vehicle</option></select>
               </div>
-              <div class="field full">
+
+              <fieldset class="choice-group full field" id="ac-group">
+                <legend>AC or Non-AC <span class="req" style="color:var(--amber-deep)">*</span></legend>
+                <label class="choice"><input type="radio" name="ac" value="ac"><div><strong>AC</strong><span id="rate-ac">Choose a vehicle</span></div></label>
+                <label class="choice"><input type="radio" name="ac" value="nonAc"><div><strong>Non-AC</strong><span id="rate-nonac">Choose a vehicle</span></div></label>
+              </fieldset>
+
+              <div class="field full" id="location-field">
                 <label for="location">Pickup location <span class="req">*</span></label>
-                <select id="location" name="location" required><option value="">Select a location</option></select>
+                <div class="input-row">
+                  <input type="text" id="location" name="location" autocomplete="street-address" placeholder="House / street, area, landmark" required maxlength="200">
+                  <button class="btn btn--ghost" type="button" id="find-btn" style="color:var(--forest)">Find on map</button>
+                </div>
+                <div class="map-tools">
+                  <span class="map-hint" id="map-hint">Type the address, or tap the map to drop a pin. Drag the pin to adjust.</span>
+                  <button class="btn btn--ghost" type="button" id="locate-btn" style="color:var(--forest)">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+                    Use my current location
+                  </button>
+                </div>
+                <div class="pickup-map" id="pickup-map" role="application" aria-label="Map to choose the pickup point"></div>
               </div>
+
+              <div class="field full" id="dest-field">
+                <label for="destination">Where are you going? <span class="opt">Optional · for a fare estimate</span></label>
+                <div class="input-row">
+                  <input type="text" id="destination" name="destination" placeholder="e.g. Jog Falls, Udupi, Bengaluru airport" maxlength="120">
+                  <button class="btn btn--ghost" type="button" id="route-btn" style="color:var(--forest)">Estimate</button>
+                </div>
+                <div class="map-tools">
+                  <label class="inline-check"><input type="checkbox" id="round-trip" checked> Come back to the pickup point (round trip)</label>
+                </div>
+                <div class="estimate" id="estimate" hidden></div>
+              </div>
+
               <div class="field">
                 <label for="pickup">Pickup date <span class="req">*</span></label>
                 <input type="date" id="pickup" name="pickup" required>
@@ -67,7 +99,7 @@
               <label class="toggle-card full" for="driver">
                 <div>
                   <strong>Add a driver</strong>
-                  <span>Experienced local driver, <b id="driver-rate">₹800</b>/day extra</span>
+                  <span>Experienced local driver, <b id="driver-rate">₹800</b>/day extra. Without a driver you will need a valid driving licence.</span>
                 </div>
                 <input type="checkbox" id="driver" name="driver">
               </label>
@@ -77,23 +109,33 @@
             <div class="form-grid">
               <div class="field full">
                 <label for="name">Full name <span class="req">*</span></label>
-                <input type="text" id="name" name="name" autocomplete="name" placeholder="As on your driving licence" required minlength="2">
+                <input type="text" id="name" name="name" autocomplete="name" placeholder="As on your Aadhaar card" required minlength="2" maxlength="80">
               </div>
               <div class="field">
                 <label for="phone">Mobile number <span class="req">*</span></label>
                 <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+91 98765 43210" required pattern="^\+?[0-9\s\-]{10,16}$">
               </div>
               <div class="field">
-                <label for="email">Email <span class="req">*</span></label>
-                <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" maxlength="120">
+              </div>
+              <div class="field full">
+                <label for="aadhaar">Aadhaar number <span class="req">*</span></label>
+                <input type="text" id="aadhaar" name="aadhaar" inputmode="numeric" autocomplete="off" placeholder="1234 5678 9012" required maxlength="14">
+                <span class="field-help">Bring the original Aadhaar card at pickup.</span>
+              </div>
+              <div class="field full" id="licence-field">
+                <label for="licence">Driving licence number <span class="req">*</span></label>
+                <input type="text" id="licence" name="licence" autocomplete="off" placeholder="KA14 20110012345" maxlength="20" style="text-transform:uppercase">
+                <span class="field-help">Needed because you are driving yourself. Bring the original licence at pickup.</span>
               </div>
               <div class="field full">
                 <label for="requests">Special requests</label>
-                <textarea id="requests" name="requests" maxlength="250" placeholder="Child seat, flight number, pickup time…"></textarea>
+                <textarea id="requests" name="requests" maxlength="250" placeholder="Pickup time, number of passengers, places you plan to visit…"></textarea>
               </div>
               <label class="check full">
                 <input type="checkbox" id="terms" required>
-                <span>I have a valid driving licence (or have added a driver) and agree to the rental terms, including showing ID at pickup.</span>
+                <span>I agree to the rental terms: the trip is billed per km driven (odometer reading) after the trip, and I will show my original ID at pickup.</span>
               </label>
             </div>
             <div class="alert alert--error" id="form-error" role="alert" hidden style="margin-top:22px"></div>
@@ -104,32 +146,37 @@
           <div id="summary-media"></div>
           <div class="summary-body">
             <span class="eyebrow" id="summary-category">Your booking</span>
-            <h3 id="summary-car" style="margin-top:8px">Choose a car</h3>
+            <h3 id="summary-car" style="margin-top:8px">Choose a vehicle</h3>
             <dl class="summary-rows">
-              <div><dt>Daily rate</dt><dd id="sum-rate">—</dd></div>
-              <div><dt>Driver</dt><dd id="sum-driver">Not added</dd></div>
+              <div><dt>Rate</dt><dd id="sum-rate">—</dd></div>
+              <div><dt>Driver</dt><dd id="sum-driver">Self-drive</dd></div>
               <div><dt>Duration</dt><dd id="sum-days">—</dd></div>
               <div><dt>Pickup</dt><dd id="sum-location">—</dd></div>
+              <div id="sum-route-row" hidden><dt>Trip</dt><dd id="sum-route">—</dd></div>
             </dl>
-            <div class="summary-total"><span>Total</span><strong id="sum-total">₹0</strong></div>
-            <button class="btn btn--amber btn--block btn--lg" type="submit" form="booking-form" id="pay-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-              <span id="pay-label">Pay securely</span>
+            <div class="fare-box" id="fare-box" hidden>
+              <span>Estimated fare</span>
+              <strong id="fare-total">—</strong>
+              <small id="fare-note"></small>
+            </div>
+            <p class="notice" id="sum-bill">Your final bill is the km driven × the per-km rate, settled after the trip. Nothing to pay now.</p>
+            <button class="btn btn--amber btn--block btn--lg" type="submit" form="booking-form" id="send-btn" style="margin-top:18px">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
+              <span>Send booking request</span>
             </button>
-            <p class="secure-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>Secure checkout by Razorpay. We never see your card details.</p>
-            <div class="pay-methods"><span>UPI</span><span>CARDS</span><span>NETBANKING</span><span>WALLETS</span></div>
+            <p class="secure-note">Your request opens in WhatsApp. Tap send and we will call to confirm.</p>
           </div>
         </aside>
       </div>
 
       <div class="panel confirm" id="confirm-view" hidden style="max-width:640px;margin:-40px auto 0;position:relative;z-index:2">
         <div class="confirm-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-        <h2>Booking confirmed!</h2>
-        <p>Thank you, <span id="c-name"></span>. Your payment was successful. We will call you shortly to confirm pickup details.</p>
+        <h2>Almost done!</h2>
+        <p>Thank you, <span id="c-name"></span>. Your booking request has opened in WhatsApp. <b>Tap send</b> there and we will call you to confirm.</p>
         <dl class="summary-rows" id="confirm-rows"></dl>
         <div class="confirm-actions">
-          <a class="btn btn--forest" href="index.html">Back to home</a>
-          <a class="btn btn--ghost" style="color:var(--forest)" href="https://wa.me/919611415368" target="_blank" rel="noopener">Message us on WhatsApp</a>
+          <a class="btn btn--forest" id="wa-again" href="https://wa.me/919611415368" target="_blank" rel="noopener">Open WhatsApp again</a>
+          <a class="btn btn--ghost" style="color:var(--forest)" href="tel:+919611415368">Call +91 96114 15368</a>
         </div>
       </div>
     </div>
@@ -165,7 +212,7 @@
     </div>
     <div class="footer-bottom">
       <span>© <span data-year></span> Ibbani Travels. All rights reserved.</span>
-      <span>Payments secured by Razorpay</span>
+      <span>AC &amp; Non-AC · Billed per km after your trip</span>
     </div>
   </div>
 </footer>
@@ -174,31 +221,33 @@
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>
 </a>
 
+<script src="js/firebase-config.js"></script>
 <script src="js/main.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
   (function () {
-    const { loadFleet, carMedia, inr, isoDate, escapeHtml } = window.Ibbani;
+    const { loadFleet, saveBooking, carMedia, inr, isoDate, escapeHtml } = window.Ibbani;
     const $ = (id) => document.getElementById(id);
     const form = $('booking-form');
     const els = {
       car: $('car'), location: $('location'), pickup: $('pickup'), ret: $('return'), driver: $('driver'),
-      name: $('name'), phone: $('phone'), email: $('email'), requests: $('requests'), terms: $('terms'),
+      name: $('name'), phone: $('phone'), email: $('email'), aadhaar: $('aadhaar'), licence: $('licence'),
+      requests: $('requests'), terms: $('terms'),
     };
-    const payBtn = $('pay-btn');
-    const payLabel = $('pay-label');
+    const WA_NUMBER = '919611415368';
     const errorBox = $('form-error');
     let fleet = null;
-    let busy = false;
 
-    // ----- Dates -----
+    const acValue = () => (form.querySelector('input[name="ac"]:checked') || {}).value || '';
+    const acLabel = (v) => (v === 'ac' ? 'AC' : 'Non-AC');
+
+    // ----- Dates (same-day return allowed; days are counted inclusively) -----
     const today = new Date();
     els.pickup.min = isoDate(today);
-    els.ret.min = isoDate(new Date(today.getTime() + 86400000));
+    els.ret.min = isoDate(today);
     els.pickup.addEventListener('change', () => {
       if (!els.pickup.value) return;
-      const next = new Date(els.pickup.value + 'T00:00');
-      next.setDate(next.getDate() + 1);
-      els.ret.min = isoDate(next);
+      els.ret.min = els.pickup.value;
       if (els.ret.value && els.ret.value < els.ret.min) els.ret.value = els.ret.min;
       updateSummary();
     });
@@ -207,31 +256,232 @@
       if (!els.pickup.value || !els.ret.value) return 0;
       const a = Date.parse(els.pickup.value + 'T00:00:00Z');
       const b = Date.parse(els.ret.value + 'T00:00:00Z');
-      return Math.round((b - a) / 86400000);
+      return Math.round((b - a) / 86400000) + 1;
     }
 
-    // ----- Live summary (display only — the server recalculates the real price) -----
+    // ----- Pickup map (Leaflet + OpenStreetMap) -----
+    const pin = { lat: null, lng: null };
+    let map = null;
+    let marker = null;
+    let addressFromMap = false; // true while the address box holds text we filled from the map
+    const hint = $('map-hint');
+
+    function setHint(text) { hint.textContent = text; }
+
+    function placePin(lat, lng, { fillAddress = true, zoom } = {}) {
+      pin.lat = +lat.toFixed(6);
+      pin.lng = +lng.toFixed(6);
+      if (map) {
+        if (!marker) {
+          marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+          marker.on('dragend', () => { const p = marker.getLatLng(); placePin(p.lat, p.lng); });
+        } else {
+          marker.setLatLng([lat, lng]);
+        }
+        map.setView([lat, lng], zoom || Math.max(map.getZoom(), 16));
+      }
+      setFieldError(els.location, '');
+      setHint('Pin set. Drag it to the exact pickup spot if needed.');
+      if (fillAddress && (addressFromMap || !els.location.value.trim())) reverseGeocode(pin.lat, pin.lng);
+      updateSummary();
+    }
+
+    let geoSeq = 0;
+    async function reverseGeocode(lat, lng) {
+      const seq = ++geoSeq;
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=${lat}&lon=${lng}`, { headers: { 'Accept-Language': 'en' } });
+        const data = await res.json();
+        if (seq !== geoSeq || !data.display_name) return;
+        els.location.value = data.display_name.split(', ').slice(0, 5).join(', ');
+        addressFromMap = true;
+        updateSummary();
+      } catch (_) { /* address lookup is a convenience; the pin itself is enough */ }
+    }
+
+    async function findAddress() {
+      const q = els.location.value.trim();
+      if (q.length < 3) { setHint('Type an address or landmark first.'); els.location.focus(); return; }
+      setHint('Searching…');
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=in&q=${encodeURIComponent(q)}`;
+        const data = await (await fetch(url, { headers: { 'Accept-Language': 'en' } })).json();
+        if (!data.length) { setHint('Could not find that place. Tap the map to drop a pin instead.'); return; }
+        placePin(+data[0].lat, +data[0].lon, { fillAddress: false, zoom: 16 });
+      } catch (_) {
+        setHint('Map search is unavailable. Tap the map to drop a pin instead.');
+      }
+    }
+
+    function initMap() {
+      if (!window.L) { $('pickup-map').hidden = true; setHint('Map could not load. Type the full pickup address.'); return; }
+      map = L.map('pickup-map', { scrollWheelZoom: false }).setView([14.1667, 75.0333], 12); // Sagar
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map);
+      map.on('click', (e) => placePin(e.latlng.lat, e.latlng.lng));
+    }
+
+    $('find-btn').addEventListener('click', findAddress);
+    els.location.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); findAddress(); } });
+    els.location.addEventListener('input', () => { addressFromMap = false; });
+
+    $('locate-btn').addEventListener('click', () => {
+      if (!navigator.geolocation) { setHint('Your browser cannot share location. Tap the map instead.'); return; }
+      setHint('Finding your location…');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => placePin(pos.coords.latitude, pos.coords.longitude, { zoom: 17 }),
+        () => setHint('Location permission was denied. Tap the map or type the address.'),
+        { enableHighAccuracy: true, timeout: 15000 }
+      );
+    });
+
+    // ----- Destination & fare estimate (OSRM road distance) -----
+    const route = { dest: null, oneWayKm: 0, line: null, destMarker: null };
+    const SAGAR = { lat: 14.1667, lng: 75.0333 };
+    const roundTrip = $('round-trip');
+    const tripKm = () => (route.oneWayKm ? Math.round(route.oneWayKm * (roundTrip.checked ? 2 : 1)) : 0);
+
+    function clearRoute() {
+      route.dest = null; route.oneWayKm = 0;
+      if (route.line) { route.line.remove(); route.line = null; }
+      if (route.destMarker) { route.destMarker.remove(); route.destMarker = null; }
+      $('estimate').hidden = true;
+      updateSummary();
+    }
+
+    async function estimateRoute() {
+      const q = $('destination').value.trim();
+      const box = $('estimate');
+      if (q.length < 3) { clearRoute(); return; }
+      box.hidden = false;
+      box.className = 'estimate';
+      box.textContent = 'Working out the road distance…';
+      try {
+        if (pin.lat === null && els.location.value.trim().length >= 3) await findAddress();
+        const from = pin.lat !== null ? pin : SAGAR;
+        const geoUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=in&q=${encodeURIComponent(q)}`;
+        const places = await (await fetch(geoUrl, { headers: { 'Accept-Language': 'en' } })).json();
+        if (!places.length) throw new Error('place');
+        const to = { lat: +places[0].lat, lng: +places[0].lon, name: places[0].display_name.split(', ').slice(0, 3).join(', ') };
+        const r = await (await fetch(`https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`)).json();
+        if (r.code !== 'Ok' || !r.routes.length) throw new Error('route');
+        route.dest = to;
+        route.oneWayKm = r.routes[0].distance / 1000;
+        route.hours = r.routes[0].duration / 3600;
+        route.fromOffice = pin.lat === null;
+        if (map) {
+          if (route.line) route.line.remove();
+          if (route.destMarker) route.destMarker.remove();
+          route.line = L.polyline(r.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]), { color: '#1e6fff', weight: 5, opacity: .85 }).addTo(map);
+          route.destMarker = L.circleMarker([to.lat, to.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#e9a23b', fillOpacity: 1 }).addTo(map).bindTooltip(to.name);
+          map.fitBounds(route.line.getBounds(), { padding: [24, 24] });
+        }
+        updateSummary();
+      } catch (err) {
+        clearRoute();
+        box.hidden = false;
+        box.className = 'estimate estimate--warn';
+        box.textContent = err.message === 'place'
+          ? 'Could not find that place. Try a nearby town or landmark.'
+          : 'Could not work out the distance right now. You can still send the request; we will quote on WhatsApp.';
+      }
+    }
+
+    function renderEstimate(car, ac, days) {
+      const box = $('estimate');
+      const km = tripKm();
+      $('sum-route-row').hidden = !km;
+      $('fare-box').hidden = !km;
+      if (!km) return;
+      const hrs = route.hours * (roundTrip.checked ? 2 : 1);
+      const drive = hrs < 1 ? `${Math.round(hrs * 60)} min` : `${Math.floor(hrs)} h ${Math.round((hrs % 1) * 60)} min`;
+      box.hidden = false;
+      box.className = 'estimate';
+      box.innerHTML = `<b>${km} km</b> ${roundTrip.checked ? 'round trip' : 'one way'} · about ${drive} of driving`
+        + `<br><span>${route.fromOffice ? 'Measured from our Sagar office. Set your pickup for a closer estimate. ' : ''}`
+        + 'Sightseeing detours add to this.</span><b class="est-fare" id="est-fare"></b>';
+      $('sum-route').textContent = `${escapeHtml(route.dest.name.split(', ')[0])} · ${km} km`;
+      const driver = els.driver.checked && days > 0 ? fleet.driverPerDay * days : 0;
+      if (car && ac) {
+        $('fare-total').textContent = `≈ ${inr.format(Math.round(km * car.perKm[ac]) + driver)}`;
+        $('fare-note').textContent = `${km} km × ${inr.format(car.perKm[ac])}${driver ? ` + driver ${inr.format(driver)}` : ''}. Final bill uses the actual km driven.`;
+      } else if (car) {
+        const lo = Math.round(km * car.perKm.nonAc) + driver, hi = Math.round(km * car.perKm.ac) + driver;
+        $('fare-total').textContent = `≈ ${inr.format(lo)} – ${inr.format(hi)}`;
+        $('fare-note').textContent = 'Non-AC to AC. Choose one for an exact estimate.';
+      } else {
+        const rates = fleet.cars.flatMap((c) => [c.perKm.nonAc, c.perKm.ac]);
+        $('fare-total').textContent = `from ≈ ${inr.format(Math.round(km * Math.min(...rates)) + driver)}`;
+        $('fare-note').textContent = 'Choose a vehicle for an exact estimate.';
+      }
+      $('est-fare').textContent = `Estimated fare ${$('fare-total').textContent}`;
+    }
+
+    $('route-btn').addEventListener('click', estimateRoute);
+    $('destination').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); estimateRoute(); } });
+    $('destination').addEventListener('change', () => { if (!$('destination').value.trim()) clearRoute(); });
+    roundTrip.addEventListener('change', updateSummary);
+
+    const mapsLink = () => (pin.lat !== null ? `https://maps.google.com/?q=${pin.lat},${pin.lng}` : '');
+
+    // ----- Aadhaar & licence -----
+    const VD = [[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
+    const VP = [[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
+    function validAadhaar(raw) {
+      const s = raw.replace(/\s/g, '');
+      if (!/^[2-9][0-9]{11}$/.test(s)) return false;
+      let c = 0;
+      s.split('').reverse().forEach((ch, i) => { c = VD[c][VP[i % 8][+ch]]; });
+      return c === 0; // Verhoeff checksum used by UIDAI
+    }
+    els.aadhaar.addEventListener('input', () => {
+      const digits = els.aadhaar.value.replace(/\D/g, '').slice(0, 12);
+      els.aadhaar.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+    });
+
+    const cleanLicence = () => els.licence.value.toUpperCase().replace(/[\s\-\/]/g, '');
+    const validLicence = () => /^[A-Z]{2}[0-9]{2}[0-9A-Z]{7,13}$/.test(cleanLicence());
+
+    function syncLicence() {
+      const selfDrive = !els.driver.checked;
+      $('licence-field').hidden = !selfDrive;
+      els.licence.required = selfDrive;
+      if (!selfDrive) setFieldError(els.licence, '');
+    }
+    els.driver.addEventListener('change', syncLicence);
+
+    // ----- Live summary -----
     let lastCarId = null;
     function updateSummary() {
       if (!fleet) return;
       const car = fleet.cars.find((c) => c.id === els.car.value);
-      const loc = fleet.locations.find((l) => l.id === els.location.value);
+      const ac = acValue();
       const days = getDays();
-      const driver = els.driver.checked ? fleet.driverPerDay : 0;
 
       if ((car && car.id) !== lastCarId) {
         lastCarId = car ? car.id : null;
-        $('summary-media').innerHTML = car ? carMedia(car) : carMedia({ name: '', image: '' });
+        $('summary-media').innerHTML = car ? carMedia(car) : carMedia({ name: '' });
       }
-      $('summary-car').textContent = car ? car.name : 'Choose a car';
-      $('summary-category').textContent = car ? `${car.category} · ${car.seats} seats · ${car.transmission}` : 'Your booking';
-      $('sum-rate').textContent = car ? inr.format(car.pricePerDay) : '—';
-      $('sum-driver').textContent = els.driver.checked ? `${inr.format(fleet.driverPerDay)} / day` : 'Not added';
+      $('rate-ac').textContent = car ? `${inr.format(car.perKm.ac)} per km` : 'Choose a vehicle';
+      $('rate-nonac').textContent = car ? `${inr.format(car.perKm.nonAc)} per km` : 'Choose a vehicle';
+      $('summary-car').textContent = car ? car.name : 'Choose a vehicle';
+      $('summary-category').textContent = car ? [car.category, car.seats && `${car.seats} seats`, car.plate].filter(Boolean).join(' · ') : 'Your booking';
+      $('sum-rate').textContent = car && ac ? `${acLabel(ac)} · ${inr.format(car.perKm[ac])} / km` : car ? 'Choose AC or Non-AC' : '—';
+      $('sum-driver').textContent = els.driver.checked ? `${inr.format(fleet.driverPerDay)} / day` : 'Self-drive';
       $('sum-days').textContent = days > 0 ? `${days} ${days === 1 ? 'day' : 'days'}` : '—';
-      $('sum-location').textContent = loc ? loc.name : '—';
-      const total = car && days > 0 ? (car.pricePerDay + driver) * days : 0;
-      $('sum-total').textContent = inr.format(total);
-      payLabel.textContent = total ? `Pay ${inr.format(total)}` : 'Pay securely';
+      const loc = els.location.value.trim();
+      $('sum-location').textContent = loc ? (loc.length > 40 ? loc.slice(0, 40) + '…' : loc) : pin.lat !== null ? 'Pin on map' : '—';
+
+      let bill = 'Your final bill is the km driven × the per-km rate, settled after the trip. Nothing to pay now.';
+      if (car && ac) {
+        bill = `Final bill = km driven × ${inr.format(car.perKm[ac])}`;
+        if (els.driver.checked && days > 0) bill += ` + driver ${inr.format(fleet.driverPerDay)} × ${days} ${days === 1 ? 'day' : 'days'} (${inr.format(fleet.driverPerDay * days)})`;
+        bill += '. Settled after the trip. Nothing to pay now.';
+      }
+      $('sum-bill').textContent = bill;
+      renderEstimate(car, ac, days);
     }
 
     form.addEventListener('input', updateSummary);
@@ -249,14 +499,19 @@
 
     function validate() {
       let firstBad = null;
+      const days = getDays();
+      const acInput = form.querySelector('input[name="ac"]');
       const checks = [
-        [els.car, !els.car.value && 'Please choose a car.'],
-        [els.location, !els.location.value && 'Please choose a pickup location.'],
+        [els.car, !els.car.value && 'Please choose a vehicle.'],
+        [acInput, !acValue() && 'Choose AC or Non-AC.'],
+        [els.location, els.location.value.trim().length < 3 && pin.lat === null && 'Type the pickup address or drop a pin on the map.'],
         [els.pickup, !els.pickup.value && 'Choose a pickup date.'],
-        [els.ret, (!els.ret.value && 'Choose a return date.') || (getDays() < 1 && 'Return must be after pickup.') || (getDays() > fleet.maxDays && `Max ${fleet.maxDays} days online.`)],
+        [els.ret, (!els.ret.value && 'Choose a return date.') || (days < 1 && 'Return cannot be before pickup.') || (days > fleet.maxDays && `Max ${fleet.maxDays} days online.`)],
         [els.name, els.name.value.trim().length < 2 && 'Please enter your full name.'],
         [els.phone, !els.phone.checkValidity() && 'Enter a valid mobile number.'],
         [els.email, !els.email.checkValidity() && 'Enter a valid email address.'],
+        [els.aadhaar, !validAadhaar(els.aadhaar.value) && 'Enter a valid 12-digit Aadhaar number.'],
+        [els.licence, !els.driver.checked && !validLicence() && 'Enter a valid driving licence number, e.g. KA14 20110012345.'],
       ];
       checks.forEach(([input, msg]) => { setFieldError(input, msg || ''); if (msg && !firstBad) firstBad = input; });
       if (!firstBad && !els.terms.checked) { showError('Please accept the rental terms to continue.'); firstBad = els.terms; }
@@ -270,126 +525,96 @@
       if (message) errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    function setBusy(state, label) {
-      busy = state;
-      payBtn.disabled = state;
-      if (state) payLabel.innerHTML = `<span class="spinner" style="display:inline-block;vertical-align:-3px;margin-right:8px"></span>${label}`;
-      else updateSummary();
-    }
+    // ----- Send via WhatsApp -----
+    const fmtDate = (d) => new Date(d + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
-    // ----- Razorpay -----
-    function loadCheckout() {
-      if (window.Razorpay) return Promise.resolve();
-      return new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-        s.onload = resolve;
-        s.onerror = () => reject(new Error('Could not load Razorpay. Check your internet connection.'));
-        document.head.appendChild(s);
-      });
-    }
-
-    async function postJSON(url, body) {
-      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      let data = {};
-      try { data = await res.json(); } catch (_) { /* non-JSON (e.g. static hosting 404) */ }
-      return { ok: res.ok, status: res.status, data };
-    }
-
-    const CALL_US = 'Please call <a href="tel:+919611415368"><u>+91 96114 15368</u></a> or <a href="https://wa.me/919611415368" target="_blank" rel="noopener"><u>WhatsApp us</u></a> to book.';
-
-    form.addEventListener('submit', async (e) => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (busy) return;
       showError('');
       if (!validate()) return;
 
-      const booking = {
-        carId: els.car.value,
-        location: els.location.value,
-        pickup: els.pickup.value,
-        return: els.ret.value,
-        withDriver: els.driver.checked,
-        name: els.name.value.trim(),
-        phone: els.phone.value.trim(),
-        email: els.email.value.trim(),
+      const car = fleet.cars.find((c) => c.id === els.car.value);
+      const ac = acValue();
+      const days = getDays();
+      const withDriver = els.driver.checked;
+      const pickupText = els.location.value.trim() || 'See map pin';
+
+      const lines = [
+        '*New booking request — Ibbani Travels*',
+        '',
+        `Vehicle: ${car.name} (${car.plate})`,
+        `Type: ${acLabel(ac)} — ${inr.format(car.perKm[ac])}/km`,
+        `Pickup: ${pickupText}`,
+        mapsLink() ? `Map: ${mapsLink()}` : null,
+        `Dates: ${fmtDate(els.pickup.value)} to ${fmtDate(els.ret.value)} (${days} ${days === 1 ? 'day' : 'days'})`,
+        `Driver: ${withDriver ? `Yes (${inr.format(fleet.driverPerDay)}/day)` : 'No — self-drive'}`,
+        '',
+        `Name: ${els.name.value.trim()}`,
+        `Mobile: ${els.phone.value.trim()}`,
+        els.email.value.trim() ? `Email: ${els.email.value.trim()}` : null,
+        `Aadhaar: ${els.aadhaar.value.trim()}`,
+        withDriver ? null : `Driving licence: ${cleanLicence()}`,
+        tripKm() ? `Trip: ${$('destination').value.trim()} (${roundTrip.checked ? 'round trip' : 'one way'}, ~${tripKm()} km, est. ${$('fare-total').textContent.replace('≈ ', '')})` : null,
+        els.requests.value.trim() ? `Requests: ${els.requests.value.trim()}` : null,
+      ];
+
+      const text = lines.filter((l) => l !== null).join('\n');
+      const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+      const win = window.open(url, '_blank', 'noopener');
+      showConfirmation(car, ac, days, withDriver, pickupText, url);
+
+      // Also record the booking for the admin panel. WhatsApp stays the primary channel.
+      const saving = saveBooking({
+        vehicleId: car.id, vehicleName: car.name, plate: car.plate || '', ac, ratePerKm: car.perKm[ac],
+        pickupAddress: pickupText.slice(0, 200), pickupLat: pin.lat, pickupLng: pin.lng,
+        pickupDate: els.pickup.value, returnDate: els.ret.value, days,
+        withDriver, driverPerDay: withDriver ? fleet.driverPerDay : 0,
+        name: els.name.value.trim(), phone: els.phone.value.trim(), email: els.email.value.trim(),
+        aadhaar: els.aadhaar.value.trim(), licence: withDriver ? '' : cleanLicence(),
         requests: els.requests.value.trim(),
-      };
+        destination: $('destination').value.trim().slice(0, 120), roundTrip: roundTrip.checked,
+        estimatedKm: tripKm() || null,
+      }).catch((err) => console.warn('Booking not saved to database:', err.message));
 
-      setBusy(true, 'Preparing payment…');
-      try {
-        const [order] = await Promise.all([postJSON('api/create-order', booking), loadCheckout()]);
-        if (!order.ok) {
-          const notSetUp = order.status === 404 || order.status === 405 || order.data.code === 'PAYMENTS_NOT_CONFIGURED';
-          showError(notSetUp ? `Online payment isn't available right now. ${CALL_US}` : escapeHtml(order.data.error || 'Something went wrong. Please try again.'));
-          setBusy(false);
-          return;
-        }
-
-        const { orderId, amount, currency, keyId, summary } = order.data;
-        const rzp = new window.Razorpay({
-          key: keyId,
-          amount,
-          currency,
-          order_id: orderId,
-          name: 'Ibbani Travels',
-          description: `${summary.car} · ${summary.days} ${summary.days === 1 ? 'day' : 'days'}`,
-          prefill: { name: booking.name, email: booking.email, contact: booking.phone },
-          theme: { color: '#12352a' },
-          modal: { ondismiss: () => setBusy(false) },
-          handler: async (response) => {
-            setBusy(true, 'Confirming payment…');
-            const check = await postJSON('api/verify-payment', response).catch(() => ({ ok: false, data: {} }));
-            if (check.ok && check.data.verified) {
-              showConfirmation(booking, summary, response.razorpay_payment_id);
-            } else {
-              showError(`We received your payment but couldn't confirm it automatically. Don't worry — please share payment ID <b>${escapeHtml(response.razorpay_payment_id)}</b> with us. ${CALL_US}`);
-              setBusy(false);
-            }
-          },
-        });
-        rzp.on('payment.failed', (resp) => {
-          showError(`Payment failed: ${escapeHtml((resp.error && resp.error.description) || 'please try again')}. No money was taken, or it will be refunded automatically.`);
-        });
-        rzp.open();
-      } catch (err) {
-        showError(`${escapeHtml(err.message || 'Network error.')} ${CALL_US}`);
-        setBusy(false);
-      }
+      // Popup blocked: go to WhatsApp in this tab, after giving the save a moment to finish.
+      if (!win) Promise.race([saving, new Promise((r) => setTimeout(r, 3000))]).then(() => { window.location.href = url; });
     });
 
-    function showConfirmation(booking, summary, paymentId) {
+    function showConfirmation(car, ac, days, withDriver, pickupText, url) {
       $('booking-view').hidden = true;
       $('confirm-view').hidden = false;
-      $('c-name').textContent = booking.name.split(' ')[0];
-      const fmt = (d) => new Date(d + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      $('wa-again').href = url;
+      $('c-name').textContent = els.name.value.trim().split(' ')[0];
       const rows = [
-        ['Car', summary.car],
-        ['Pickup', `${fmt(booking.pickup)} · ${summary.location}`],
-        ['Return', fmt(booking.return)],
-        ['Driver', summary.withDriver ? 'Included' : 'Self-drive'],
-        ['Amount paid', inr.format(summary.total)],
-        ['Payment ID', paymentId],
-      ];
+        ['Vehicle', `${car.name} · ${acLabel(ac)}`],
+        ['Rate', `${inr.format(car.perKm[ac])} / km`],
+        ['Pickup', `${fmtDate(els.pickup.value)} · ${pickupText}`],
+        ['Return', fmtDate(els.ret.value)],
+        ['Driver', withDriver ? 'Included' : 'Self-drive'],
+        tripKm() ? ['Estimate', `~${tripKm()} km · ${$('fare-total').textContent}`] : null,
+      ].filter(Boolean);
       $('confirm-rows').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // ----- Init -----
+    initMap();
+    syncLicence();
     loadFleet().then((data) => {
       fleet = data;
-      fleet.cars.forEach((c) => els.car.add(new Option(`${c.name} — ${inr.format(c.pricePerDay)}/day`, c.id)));
-      fleet.locations.forEach((l) => els.location.add(new Option(l.name, l.id)));
+      fleet.cars.forEach((c) => els.car.add(new Option(`${c.name} — AC ${inr.format(c.perKm.ac)}/km · Non-AC ${inr.format(c.perKm.nonAc)}/km`, c.id)));
       $('driver-rate').textContent = inr.format(fleet.driverPerDay);
 
       const params = new URLSearchParams(location.search);
       if (params.get('car')) els.car.value = params.get('car');
-      if (params.get('location')) els.location.value = params.get('location');
+      if (params.get('ac') === 'ac' || params.get('ac') === 'nonAc') form.querySelector(`input[name="ac"][value="${params.get('ac')}"]`).checked = true;
       if (params.get('pickup') && params.get('pickup') >= els.pickup.min) els.pickup.value = params.get('pickup');
-      if (params.get('return') && params.get('return') > (els.pickup.value || '')) els.ret.value = params.get('return');
+      if (params.get('return') && params.get('return') >= (els.pickup.value || els.ret.min)) els.ret.value = params.get('return');
+      if (params.get('location')) { els.location.value = params.get('location').slice(0, 200); findAddress(); }
+      if (params.get('dest')) { $('destination').value = params.get('dest').slice(0, 120); estimateRoute(); }
       els.pickup.dispatchEvent(new Event('change'));
       updateSummary();
-    }).catch(() => showError(`Could not load our cars. Please refresh the page. ${CALL_US}`));
+    }).catch(() => showError('Could not load our vehicles. Please refresh the page, or call <a href="tel:+919611415368"><u>+91 96114 15368</u></a>.'));
   })();
 </script>
 </body>

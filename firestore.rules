@@ -1,0 +1,90 @@
+rules_version = '2';
+
+// Security rules for the Ibbani Travels Firebase project.
+// Paste into Firebase console → Firestore Database → Rules, or deploy with `firebase deploy --only firestore:rules`.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() { return hasProfile() && profile().role == 'admin'; }
+    function isDriver() { return hasProfile() && profile().role == 'driver' && profile().active == true; }
+    function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+
+    // Website booking form (anyone may create, only with these fields).
+    function validBooking(d) {
+      return d.keys().hasOnly(['vehicleId', 'vehicleName', 'plate', 'ac', 'ratePerKm', 'pickupAddress', 'pickupLat', 'pickupLng',
+                               'pickupDate', 'returnDate', 'days', 'withDriver', 'driverPerDay', 'name', 'phone', 'email',
+                               'aadhaar', 'licence', 'requests', 'destination', 'roundTrip', 'estimatedKm', 'status', 'createdAt'])
+        && d.keys().hasAll(['vehicleId', 'ac', 'pickupAddress', 'pickupDate', 'returnDate', 'name', 'phone', 'aadhaar', 'status', 'createdAt'])
+        && d.status == 'new' && d.createdAt == request.time
+        && str(d.vehicleId, 1, 60) && d.ac in ['ac', 'nonAc']
+        && str(d.pickupAddress, 1, 200) && str(d.pickupDate, 10, 10) && str(d.returnDate, 10, 10)
+        && str(d.name, 2, 80) && str(d.phone, 10, 20) && str(d.aadhaar, 12, 14)
+        && (!('email' in d) || str(d.email, 0, 120))
+        && (!('licence' in d) || str(d.licence, 0, 20))
+        && (!('requests' in d) || str(d.requests, 0, 250))
+        && (!('vehicleName' in d) || str(d.vehicleName, 0, 80))
+        && (!('plate' in d) || str(d.plate, 0, 20))
+        && (!('destination' in d) || str(d.destination, 0, 120))
+        && (!('roundTrip' in d) || d.roundTrip is bool)
+        && (!('estimatedKm' in d) || d.estimatedKm == null || (d.estimatedKm is number && d.estimatedKm >= 0 && d.estimatedKm < 20000));
+    }
+
+    // Public fleet data shown on the website.
+    match /vehicles/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Bookings hold Aadhaar / licence numbers: only admins can read them.
+    match /bookings/{id} {
+      allow create: if validBooking(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // What a driver may see about a booking assigned to them (no ID numbers).
+    match /assignments/{id} {
+      allow read: if isAdmin() || (isDriver() && resource.data.driverUid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    match /trips/{tripId} {
+      allow read: if isAdmin() || (isDriver() && resource.data.driverUid == request.auth.uid);
+      // A driver starts a trip (never pre-paid), then may only report progress and end it.
+      // Rate, vehicle, customer and payment fields cannot be changed from the phone.
+      allow create: if isDriver()
+        && request.resource.data.driverUid == request.auth.uid
+        && request.resource.data.status == 'active'
+        && request.resource.data.paid == false
+        && request.resource.data.keys().hasOnly(['driverUid', 'driverName', 'vehicleId', 'vehicleName', 'plate', 'ac', 'ratePerKm',
+             'withDriver', 'driverPerDay', 'bookingId', 'customerName', 'customerPhone', 'status', 'startedAt', 'startedAtMs',
+             'updatedAt', 'distanceKm', 'chunkCount', 'paid']);
+      allow update: if isAdmin() || (isDriver()
+        && resource.data.driverUid == request.auth.uid
+        && resource.data.status == 'active'
+        && request.resource.data.status in ['active', 'completed']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['distanceKm', 'chunkCount', 'updatedAt',
+             'lastLat', 'lastLng', 'lastAt', 'status', 'endedAt', 'endedAtMs', 'bill']));
+      allow delete: if isAdmin();
+
+      // GPS points, uploaded in chunks while the trip is active.
+      match /chunks/{chunkId} {
+        function trip() { return get(/databases/$(database)/documents/trips/$(tripId)).data; }
+        allow read: if isAdmin() || (isDriver() && trip().driverUid == request.auth.uid);
+        allow create, update: if isDriver() && trip().driverUid == request.auth.uid && trip().status == 'active';
+        allow delete: if isAdmin();
+      }
+    }
+  }
+}

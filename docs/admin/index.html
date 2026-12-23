@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin | Ibbani Travels</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+
+<!-- Sign in -->
+<main class="admin-login" id="login-view">
+  <div class="panel login-card">
+    <div class="brand">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5C8.5 7 6 10.4 6 14a6 6 0 0 0 12 0c0-3.6-2.5-7-6-11.5z" fill="#e9a23b"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <span class="brand-name">Ibbani<small>Admin panel</small></span>
+    </div>
+    <div id="setup-notice" class="notice" hidden>
+      Firebase is not connected yet. Paste your Firebase web config into <code>docs/js/firebase-config.js</code>, then reload this page.
+    </div>
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" autocomplete="current-password" required>
+      </div>
+      <div class="alert alert--error" id="login-error" role="alert" hidden></div>
+      <button class="btn btn--forest btn--block" type="submit" id="login-btn" disabled>Loading…</button>
+    </form>
+    <form id="reset-form" novalidate hidden>
+      <p>Set a new password for <strong id="reset-email"></strong></p>
+      <div class="field">
+        <label for="reset-password">New password</label>
+        <input type="password" id="reset-password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <div class="field">
+        <label for="reset-password2">Repeat new password</label>
+        <input type="password" id="reset-password2" autocomplete="new-password" minlength="8" required>
+      </div>
+      <div class="alert alert--error" id="reset-error" role="alert" hidden></div>
+      <button class="btn btn--forest btn--block" type="submit" id="reset-btn">Save password</button>
+    </form>
+  </div>
+</main>
+
+<!-- App -->
+<div id="app-view" hidden>
+  <header class="admin-bar">
+    <div class="admin-bar-inner">
+      <a class="brand" href="../index.html" target="_blank" rel="noopener">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5C8.5 7 6 10.4 6 14a6 6 0 0 0 12 0c0-3.6-2.5-7-6-11.5z" fill="#e9a23b"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        <span class="brand-name">Ibbani<small>Admin</small></span>
+      </a>
+      <nav class="admin-tabs" role="tablist">
+        <button type="button" role="tab" data-tab="bookings" aria-selected="true">Bookings <span class="count" id="count-bookings"></span></button>
+        <button type="button" role="tab" data-tab="trips">Trips <span class="count count--live" id="count-trips"></span></button>
+        <button type="button" role="tab" data-tab="vehicles">Vehicles &amp; rates</button>
+        <button type="button" role="tab" data-tab="drivers">Drivers</button>
+      </nav>
+      <div class="admin-user">
+        <span id="me-email"></span>
+        <button class="btn btn--ghost" type="button" id="logout-btn">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section class="kpis" id="kpis" aria-label="Summary"></section>
+    <section id="tab-bookings" class="admin-tab">
+      <div class="admin-toolbar">
+        <div class="chips" id="booking-chips"></div>
+        <input type="search" id="booking-search" placeholder="Search name, phone, vehicle…" aria-label="Search bookings">
+      </div>
+      <div class="admin-list" id="booking-list"></div>
+    </section>
+
+    <section id="tab-trips" class="admin-tab" hidden>
+      <div class="panel live-panel" id="live-panel" hidden>
+        <div class="live-head"><span class="live-dot"></span><strong>Live now</strong><span id="live-count" class="muted"></span></div>
+        <div class="admin-map" id="live-map"></div>
+      </div>
+      <div class="admin-toolbar">
+        <div class="chips" id="trip-chips"></div>
+        <input type="search" id="trip-search" placeholder="Search vehicle, driver, customer…" aria-label="Search trips">
+      </div>
+      <div class="admin-list" id="trip-list"></div>
+    </section>
+
+    <section id="tab-vehicles" class="admin-tab" hidden>
+      <div class="panel admin-card">
+        <h2>Pricing</h2>
+        <form id="pricing-form" class="admin-form-grid">
+          <div class="field"><label for="p-driver">Driver charge per day (₹)</label><input type="number" id="p-driver" min="0" step="1" required></div>
+          <div class="field"><label for="p-maxdays">Max days for online booking</label><input type="number" id="p-maxdays" min="1" step="1" required></div>
+          <div class="form-actions"><button class="btn btn--forest" type="submit">Save pricing</button></div>
+        </form>
+      </div>
+      <div class="admin-section-head">
+        <h2>Vehicles</h2>
+        <button class="btn btn--forest" type="button" id="add-vehicle">+ Add vehicle</button>
+      </div>
+      <div id="vehicle-list" class="vehicle-grid"></div>
+    </section>
+
+    <section id="tab-drivers" class="admin-tab" hidden>
+      <div class="panel admin-card">
+        <h2>Add a driver</h2>
+        <p class="muted">The driver signs in to the Ibbani Driver phone app with this email and password.</p>
+        <form id="driver-form" class="admin-form-grid" novalidate>
+          <div class="field"><label for="d-name">Name</label><input type="text" id="d-name" required maxlength="80"></div>
+          <div class="field"><label for="d-phone">Mobile</label><input type="tel" id="d-phone" required maxlength="20"></div>
+          <div class="field"><label for="d-email">Email (login)</label><input type="email" id="d-email" required maxlength="120"></div>
+          <div class="field"><label for="d-password">Password (min 6)</label><input type="text" id="d-password" required minlength="6" autocomplete="new-password"></div>
+          <div class="form-actions"><button class="btn btn--forest" type="submit" id="driver-btn">Create driver</button></div>
+        </form>
+      </div>
+      <div class="admin-list" id="driver-list"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Detail drawer -->
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <button class="drawer-close" type="button" id="drawer-close" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <div id="drawer-body"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="../js/firebase-config.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

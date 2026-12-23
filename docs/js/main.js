@@ -2,6 +2,9 @@
 (function () {
   'use strict';
 
+  const SCRIPT_URL = (document.currentScript && document.currentScript.src) || location.href;
+  const dbModule = () => import(new URL('db.js', SCRIPT_URL).href);
+
   // ----- Header: shadow on scroll + mobile menu -----
   const header = document.querySelector('.site-header');
   const nav = document.getElementById('site-nav');
@@ -59,14 +62,40 @@
 
   const CAR_SILHOUETTE = '<svg class="car-silhouette" viewBox="0 0 120 48" fill="currentColor" aria-hidden="true"><path d="M8 36c-3 0-5-2-5-5v-5c0-3 2-5 5-6l14-3 14-10c3-2 6-3 10-3h26c4 0 7 1 10 4l11 10 12 3c4 1 7 4 7 8v5c0 3-2 5-5 5h-6a11 11 0 0 0-22 0H38a11 11 0 0 0-22 0zm40-25-11 8h30V8H52c-1 0-3 1-4 3zm25-3v11h27l-9-8c-2-2-4-3-6-3z"/><circle cx="27" cy="38" r="8"/><circle cx="93" cy="38" r="8"/></svg>';
 
-  // Media block with graceful fallback when a photo is missing.
-  function carMedia(car, extra) {
-    const img = car.image ? `<img src="${encodeURI(car.image)}" alt="${escapeHtml(car.name)}" loading="lazy" onerror="this.remove()">` : '';
-    return `<div class="car-media">${extra || ''}${CAR_SILHOUETTE}${img}</div>`;
+  const ICON_SNOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>';
+  const ICON_PLATE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M6.5 12h3M12 12h5.5"/></svg>';
+
+  function carImages(car) {
+    return car.images && car.images.length ? car.images : car.image ? [car.image] : [];
   }
 
+  // Lowest per-km rate (used for sorting and "from" prices).
+  function fromRate(car) {
+    return car.perKm ? Math.min(car.perKm.nonAc, car.perKm.ac) : 0;
+  }
+
+  // Media block with graceful fallback when a photo is missing, plus dots to flip between photos.
+  function carMedia(car, extra) {
+    const images = carImages(car);
+    const img = images.length ? `<img src="${encodeURI(images[0])}" alt="${escapeHtml(car.name)}" loading="lazy" onerror="this.remove()">` : '';
+    const dots = images.length > 1
+      ? `<div class="media-dots">${images.map((src, i) => `<button type="button" data-src="${encodeURI(src)}" aria-label="Photo ${i + 1} of ${images.length}" aria-pressed="${i === 0}"></button>`).join('')}</div>`
+      : '';
+    return `<div class="car-media">${extra || ''}${CAR_SILHOUETTE}${img}${dots}</div>`;
+  }
+
+  document.addEventListener('click', (e) => {
+    const dot = e.target.closest('.media-dots button');
+    if (!dot) return;
+    e.preventDefault();
+    const media = dot.closest('.car-media');
+    const img = media.querySelector('img');
+    if (img) img.src = dot.dataset.src;
+    media.querySelectorAll('.media-dots button').forEach((b) => b.setAttribute('aria-pressed', String(b === dot)));
+  });
+
   function carCard(car) {
-    const fuelIcon = car.fuel === 'Electric' ? ICONS.bolt : ICONS.fuel;
+    const seats = car.seats ? `<span>${ICONS.seats}${escapeHtml(car.seats)} seats</span>` : '';
     return `
       <article class="car-card reveal">
         ${carMedia(car, `<span class="car-badge">${escapeHtml(car.category)}</span>`)}
@@ -74,27 +103,63 @@
           <h3>${escapeHtml(car.name)}</h3>
           <p class="car-tagline">${escapeHtml(car.tagline)}</p>
           <div class="car-specs">
-            <span>${ICONS.seats}${car.seats} seats</span>
-            <span>${ICONS.gear}${escapeHtml(car.transmission)}</span>
-            <span>${fuelIcon}${escapeHtml(car.fuel)}</span>
+            ${seats}
+            <span>${ICON_SNOW}AC / Non-AC</span>
+            <span>${ICON_PLATE}${escapeHtml(car.plate)}</span>
+          </div>
+          <div class="rate-table" aria-label="Per-km rates">
+            <div><small>Non-AC</small><strong>${inr.format(car.perKm.nonAc)}</strong><small>/ km</small></div>
+            <div><small>AC</small><strong>${inr.format(car.perKm.ac)}</strong><small>/ km</small></div>
           </div>
           <div class="car-foot">
-            <div class="price">${inr.format(car.pricePerDay)} <small>/ day</small></div>
+            <span class="car-foot-note">Billed per km after the trip</span>
             <a class="btn btn--forest" href="form.html?car=${encodeURIComponent(car.id)}">Book now</a>
           </div>
         </div>
       </article>`;
   }
 
+  // Fleet: from Firebase when configured (editable in the admin panel), else data/cars.json.
+  function loadJsonFleet() {
+    return fetch(new URL('../data/cars.json', SCRIPT_URL).href).then((r) => {
+      if (!r.ok) throw new Error('Could not load fleet');
+      return r.json();
+    });
+  }
+
+  async function loadFirebaseFleet() {
+    const { getDb } = await dbModule();
+    const { fs, db } = await getDb();
+    const [vehicles, pricing] = await Promise.all([
+      fs.getDocs(fs.collection(db, 'vehicles')),
+      fs.getDoc(fs.doc(db, 'settings', 'pricing')),
+    ]);
+    const cars = vehicles.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .filter((c) => c.active !== false && c.perKm)
+      .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+    if (!cars.length) throw new Error('No vehicles in Firebase yet');
+    const p = pricing.exists() ? pricing.data() : {};
+    return { currency: 'INR', driverPerDay: p.driverPerDay ?? 800, maxDays: p.maxDays ?? 30, cars };
+  }
+
   let fleetPromise;
   function loadFleet() {
     if (!fleetPromise) {
-      fleetPromise = fetch('data/cars.json').then((r) => {
-        if (!r.ok) throw new Error('Could not load fleet');
-        return r.json();
-      });
+      fleetPromise = window.IBBANI_FIREBASE
+        ? loadFirebaseFleet().catch((err) => { console.warn('Using data/cars.json:', err.message); return loadJsonFleet(); })
+        : loadJsonFleet();
     }
     return fleetPromise;
+  }
+
+  // Saves a website booking to Firebase (no-op when Firebase is not configured).
+  async function saveBooking(data) {
+    if (!window.IBBANI_FIREBASE) return null;
+    const { getDb } = await dbModule();
+    const { fs, db } = await getDb();
+    const ref = await fs.addDoc(fs.collection(db, 'bookings'), { ...data, status: 'new', createdAt: fs.serverTimestamp() });
+    return ref.id;
   }
 
   // Today's date (local) as YYYY-MM-DD for date inputs.
@@ -103,5 +168,5 @@
     return z.toISOString().slice(0, 10);
   }
 
-  window.Ibbani = { inr, escapeHtml, carCard, carMedia, loadFleet, observeReveals, isoDate, ICONS };
+  window.Ibbani = { inr, escapeHtml, carCard, carMedia, fromRate, loadFleet, saveBooking, observeReveals, isoDate, ICONS };
 })();

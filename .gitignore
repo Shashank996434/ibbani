@@ -18,3 +18,10 @@ local.properties
 .env
 node_modules/
 .netlify/
+
+# Built driver app
+*.apk
+local.properties
+
+# Logs from Java / Firebase tools
+*.log
